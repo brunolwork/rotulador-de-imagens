@@ -1,0 +1,34 @@
+<main class="container">
+  <h1>Rotulador de Imagens</h1>
+  <p class="subtitle">Envie imagens para começar a rotular.</p>
+
+  <label class="upload">
+    <input
+      type="file"
+      accept="image/*"
+      multiple
+      (change)="onFilesSelected($event)"
+    />
+    <span>{{ uploading() ? 'Enviando...' : '+ Escolher imagens' }}</span>
+  </label>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (images().length === 0 && !error()) {
+    <p class="empty">Nenhuma imagem ainda. Envie a primeira!</p>
+  }
+
+  <section class="gallery">
+    @for (img of images(); track img.id) {
+      <figure class="card">
+        <img [src]="apiUrl + img.url" [alt]="img.fileName" />
+        <figcaption>
+          <span class="name">{{ img.fileName }}</span>
+          <span class="badge">{{ img.annotations.length }} rótulo(s)</span>
+        </figcaption>
+      </figure>
+    }
+  </section>
+</main>

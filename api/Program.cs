@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 
-var builder = WebApplication.CreateBuilder(args);
-
-var uploadsDir = Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "uploads");
+var uploadsDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
 Directory.CreateDirectory(uploadsDir);
+
+var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDb>(o => o.UseSqlite("Data Source=rotulador.db"));
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
