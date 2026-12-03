@@ -1,6 +1,6 @@
 <main class="container">
   <h1>Rotulador de Imagens</h1>
-  <p class="subtitle">Envie imagens para começar a rotular.</p>
+  <p class="subtitle">Envie imagens e clique em uma delas para rotular.</p>
 
   <label class="upload">
     <input
@@ -12,7 +12,7 @@
     <span>{{ uploading() ? 'Enviando...' : '+ Escolher imagens' }}</span>
   </label>
 
-  @if (error()) {
+  @if (error() && !selected()) {
     <p class="error">{{ error() }}</p>
   }
 
@@ -22,7 +22,7 @@
 
   <section class="gallery">
     @for (img of images(); track img.id) {
-      <figure class="card">
+      <figure class="card" (click)="open(img)">
         <img [src]="apiUrl + img.url" [alt]="img.fileName" />
         <figcaption>
           <span class="name">{{ img.fileName }}</span>
@@ -32,3 +32,71 @@
     }
   </section>
 </main>
+
+@if (selected(); as sel) {
+  <div class="overlay">
+    <div class="modal">
+      <div class="canvas">
+        <div
+          class="stage"
+          (pointerdown)="onDown($event)"
+          (pointermove)="onMove($event)"
+          (pointerup)="onUp()"
+          (pointercancel)="onUp()"
+        >
+          <img [src]="apiUrl + sel.url" [alt]="sel.fileName" draggable="false" />
+
+          @for (a of annotations(); track a.id) {
+            <div
+              class="box"
+              [style.left.%]="a.x * 100"
+              [style.top.%]="a.y * 100"
+              [style.width.%]="a.width * 100"
+              [style.height.%]="a.height * 100"
+            >
+              <span class="tag">{{ a.label }}</span>
+            </div>
+          }
+
+          @if (draft(); as d) {
+            <div
+              class="box draft"
+              [style.left.%]="d.x * 100"
+              [style.top.%]="d.y * 100"
+              [style.width.%]="d.width * 100"
+              [style.height.%]="d.height * 100"
+            ></div>
+          }
+        </div>
+      </div>
+
+      <aside class="side">
+        <h2>{{ sel.fileName }}</h2>
+
+        <label class="field">
+          Rótulo das próximas caixas
+          <input type="text" [value]="label()" (input)="onLabelInput($event)" />
+        </label>
+
+        <p class="hint">Clique e arraste sobre a imagem para desenhar uma caixa.</p>
+
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+
+        <ul class="list">
+          @for (a of annotations(); track a.id) {
+            <li>
+              <span>{{ a.label }}</span>
+              <button type="button" (click)="remove(a)">Remover</button>
+            </li>
+          } @empty {
+            <li class="muted">Nenhuma caixa ainda.</li>
+          }
+        </ul>
+
+        <button type="button" class="close" (click)="close()">Concluir</button>
+      </aside>
+    </div>
+  </div>
+}

@@ -98,3 +98,167 @@ h1 {
   border-radius: 999px;
   font-size: 12px;
 }
+.card {
+  cursor: pointer;
+}
+
+.card:hover {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 18, 28, 0.8);
+}
+
+.modal {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 16px;
+  width: 100%;
+  max-width: 1100px;
+  max-height: 95vh;
+  overflow: auto;
+  padding: 16px;
+  background: #fff;
+  border-radius: 12px;
+}
+
+.canvas {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: #11141c;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.stage {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+}
+
+.stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 75vh;
+  pointer-events: none;
+}
+
+.box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #ffd43b;
+  background: rgba(255, 212, 59, 0.15);
+  pointer-events: none;
+}
+
+.box.draft {
+  border-style: dashed;
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tag {
+  position: absolute;
+  left: -2px;
+  top: -22px;
+  padding: 2px 6px;
+  background: #ffd43b;
+  color: #1f2430;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.side h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  word-break: break-all;
+}
+
+.field {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid #c9cedb;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.hint {
+  margin: 10px 0;
+  font-size: 13px;
+  color: #5b6272;
+}
+
+.list {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #eceef3;
+  font-size: 14px;
+}
+
+.list li.muted {
+  color: #8a91a3;
+}
+
+.list button {
+  border: 0;
+  background: none;
+  color: #c92a2a;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.close {
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #3b5bdb;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: #2f4ac0;
+}
+
+@media (max-width: 800px) {
+  .modal {
+    grid-template-columns: 1fr;
+  }
+}

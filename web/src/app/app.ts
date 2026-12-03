@@ -18,6 +18,15 @@ interface ImageItem {
   annotations: Annotation[];
 }
 
+interface Draft {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
@@ -31,6 +40,12 @@ export class App implements OnInit {
   images = signal<ImageItem[]>([]);
   uploading = signal(false);
   error = signal('');
+
+  selected = signal<ImageItem | null>(null);
+  annotations = signal<Annotation[]>([]);
+  draft = signal<Draft | null>(null);
+  label = signal('objeto');
+  private start: { x: number; y: number } | null = null;
 
   ngOnInit() {
     this.load();
@@ -73,5 +88,77 @@ export class App implements OnInit {
         },
       });
     }
+  }
+
+  // ----- Anotação -----
+
+  open(img: ImageItem) {
+    this.error.set('');
+    this.draft.set(null);
+    this.annotations.set(img.annotations ?? []);
+    this.selected.set(img);
+  }
+
+  close() {
+    this.selected.set(null);
+    this.load();
+  }
+
+  onLabelInput(event: Event) {
+    this.label.set((event.target as HTMLInputElement).value);
+  }
+
+  private point(e: PointerEvent) {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    return {
+      x: clamp((e.clientX - r.left) / r.width),
+      y: clamp((e.clientY - r.top) / r.height),
+    };
+  }
+
+  onDown(e: PointerEvent) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    this.start = this.point(e);
+    this.draft.set({ x: this.start.x, y: this.start.y, width: 0, height: 0 });
+  }
+
+  onMove(e: PointerEvent) {
+    if (!this.start) return;
+    const p = this.point(e);
+    this.draft.set({
+      x: Math.min(this.start.x, p.x),
+      y: Math.min(this.start.y, p.y),
+      width: Math.abs(p.x - this.start.x),
+      height: Math.abs(p.y - this.start.y),
+    });
+  }
+
+  onUp() {
+    if (!this.start) return;
+    const d = this.draft();
+    const sel = this.selected();
+    this.start = null;
+    this.draft.set(null);
+
+    // ignora cliques sem arrastar (caixa muito pequena)
+    if (!d || !sel || d.width < 0.01 || d.height < 0.01) return;
+
+    const body = { label: this.label().trim() || 'objeto', ...d };
+    this.http
+      .post<Annotation>(`${this.apiUrl}/images/${sel.id}/annotations`, body)
+      .subscribe({
+        next: (a) => this.annotations.update((list) => [...list, a]),
+        error: () => this.error.set('Falha ao salvar o rótulo.'),
+      });
+  }
+
+  remove(a: Annotation) {
+    this.http.delete(`${this.apiUrl}/annotations/${a.id}`).subscribe({
+      next: () =>
+        this.annotations.update((list) => list.filter((x) => x.id !== a.id)),
+      error: () => this.error.set('Falha ao remover o rótulo.'),
+    });
   }
 }
