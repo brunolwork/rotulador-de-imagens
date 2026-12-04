@@ -87,7 +87,14 @@
         </label>
 
         <p class="hint">Clique e arraste sobre a imagem para desenhar uma caixa.</p>
-
+        <button
+          type="button"
+          class="suggest"
+          (click)="suggest()"
+          [disabled]="suggesting()"
+        >
+          {{ suggesting() ? 'Analisando...' : 'Sugerir rótulos (IA)' }}
+        </button>
         @if (error()) {
           <p class="error">{{ error() }}</p>
         }

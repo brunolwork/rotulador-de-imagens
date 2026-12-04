@@ -41,6 +41,7 @@ export class App implements OnInit {
   images = signal<ImageItem[]>([]);
   uploading = signal(false);
   exporting = signal(false);
+  suggesting = signal(false);
   error = signal('');
 
   selected = signal<ImageItem | null>(null);
@@ -162,6 +163,30 @@ export class App implements OnInit {
         this.annotations.update((list) => list.filter((x) => x.id !== a.id)),
       error: () => this.error.set('Falha ao remover o rótulo.'),
     });
+  }
+
+  suggest() {
+    const sel = this.selected();
+    if (!sel) return;
+
+    this.suggesting.set(true);
+    this.error.set('');
+
+    this.http
+      .post<Annotation[]>(`${this.apiUrl}/images/${sel.id}/suggest`, {})
+      .subscribe({
+        next: (list) => {
+          this.annotations.update((cur) => [...cur, ...list]);
+          this.suggesting.set(false);
+          if (list.length === 0) {
+            this.error.set('Nenhuma caixa nova: o modelo não encontrou objetos ou eles já estão rotulados.');
+          }
+        },
+        error: () => {
+          this.error.set('Falha ao sugerir rótulos. O serviço de IA está rodando?');
+          this.suggesting.set(false);
+        },
+      });
   }
 
   // ----- Exportação (formato COCO) -----
