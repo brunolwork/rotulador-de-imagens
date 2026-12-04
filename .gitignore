@@ -8,3 +8,7 @@ node_modules/
 dist/
 api/wwwroot/uploads/
 foto.jpg
+
+.venv/
+__pycache__/
+*.pt
