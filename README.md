@@ -2,6 +2,11 @@
 
 Aplicação web full stack para **rotulação de imagens com caixas delimitadoras (bounding boxes)**, com exportação do dataset no **formato COCO**, usado no treinamento de modelos de visão computacional.
 
+## Demonstração
+
+![Galeria de imagens](docs/galeria.png)
+
+![Ferramenta de anotação](docs/anotacao.png)
 ## Funcionalidades
 
 - Upload de várias imagens de uma vez
