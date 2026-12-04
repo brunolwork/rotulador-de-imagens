@@ -26,6 +26,7 @@ interface Draft {
 }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const round2 = (n: number) => Math.round(n * 100) / 100;
 
 @Component({
   selector: 'app-root',
@@ -39,6 +40,7 @@ export class App implements OnInit {
 
   images = signal<ImageItem[]>([]);
   uploading = signal(false);
+  exporting = signal(false);
   error = signal('');
 
   selected = signal<ImageItem | null>(null);
@@ -160,5 +162,75 @@ export class App implements OnInit {
         this.annotations.update((list) => list.filter((x) => x.id !== a.id)),
       error: () => this.error.set('Falha ao remover o rótulo.'),
     });
+  }
+
+  // ----- Exportação (formato COCO) -----
+
+  private loadSize(url: string): Promise<{ w: number; h: number }> {
+    return new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve({ w: el.naturalWidth, h: el.naturalHeight });
+      el.onerror = () => reject(new Error('Falha ao carregar ' + url));
+      el.src = url;
+    });
+  }
+
+  async exportCoco() {
+    this.exporting.set(true);
+    this.error.set('');
+
+    try {
+      const imgs = this.images();
+
+      const categories = [
+        ...new Set(imgs.flatMap((i) => i.annotations.map((a) => a.label))),
+      ].map((name, idx) => ({ id: idx + 1, name }));
+      const categoryId = new Map(categories.map((c) => [c.name, c.id]));
+
+      const sizes = await Promise.all(
+        imgs.map((i) => this.loadSize(this.apiUrl + i.url)),
+      );
+
+      const images = imgs.map((img, idx) => ({
+        id: img.id,
+        file_name: img.url.split('/').pop(),
+        original_name: img.fileName,
+        width: sizes[idx].w,
+        height: sizes[idx].h,
+      }));
+
+      const annotations = imgs.flatMap((img, idx) => {
+        const { w, h } = sizes[idx];
+        return img.annotations.map((a) => ({
+          id: a.id,
+          image_id: img.id,
+          category_id: categoryId.get(a.label)!,
+          bbox: [
+            round2(a.x * w),
+            round2(a.y * h),
+            round2(a.width * w),
+            round2(a.height * h),
+          ],
+          area: round2(a.width * w * a.height * h),
+          iscrowd: 0,
+        }));
+      });
+
+      const coco = { images, annotations, categories };
+
+      const blob = new Blob([JSON.stringify(coco, null, 2)], {
+        type: 'application/json',
+      });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = 'dataset-coco.json';
+      link.click();
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      this.error.set('Falha ao exportar o dataset.');
+    } finally {
+      this.exporting.set(false);
+    }
   }
 }

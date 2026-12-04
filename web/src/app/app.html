@@ -12,6 +12,14 @@
     <span>{{ uploading() ? 'Enviando...' : '+ Escolher imagens' }}</span>
   </label>
 
+    <button
+    type="button"
+    class="export"
+    (click)="exportCoco()"
+    [disabled]="exporting() || images().length === 0"
+  >
+    {{ exporting() ? 'Exportando...' : 'Exportar dataset (COCO)' }}
+  </button>
   @if (error() && !selected()) {
     <p class="error">{{ error() }}</p>
   }

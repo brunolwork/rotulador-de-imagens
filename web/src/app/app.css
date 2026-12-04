@@ -262,3 +262,24 @@ h1 {
     grid-template-columns: 1fr;
   }
 }
+.export {
+  margin-left: 12px;
+  padding: 10px 18px;
+  border: 1px solid #3b5bdb;
+  border-radius: 8px;
+  background: #fff;
+  color: #3b5bdb;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.export:hover {
+  background: #e7ecff;
+}
+
+.export:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
